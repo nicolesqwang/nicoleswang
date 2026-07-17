@@ -1,3 +1,9 @@
+export type Snapshot = {
+  src: string;
+  alt: string;
+  href?: string;
+};
+
 export type Hobby = {
   slug: string;
   title: string;
@@ -7,43 +13,96 @@ export type Hobby = {
   blurb: string;
   notable: string;
   tools: string[];
+  // Two images shown on the collapsed card. Falls back to the striped
+  // placeholder when omitted.
+  cardImages?: [string, string];
+  // Up to three images/links shown in the "a few snapshots" section of the
+  // popup. Falls back to the striped placeholder when omitted.
+  snapshots?: Snapshot[];
+  // True for hobbies still being written up: the card shows a "coming
+  // soon" tag instead of the hover preview, and the popup skips the
+  // notable/tools/snapshots sections.
+  comingSoon?: boolean;
 };
 
 export const HOBBIES: Hobby[] = [
   {
-    slug: "oil-painting",
-    title: "Oil Painting",
+    slug: "arts-and-media",
+    title: "Arts & Media",
     bg: "#F0D6DB",
-    accent: "#E3AEB8",
-    since: "Since 2021",
+    accent: "#D9A6B3",
+    since: "Since age 5",
     blurb:
-      "I picked up a brush during a slow summer and never really put it down. Most of what I paint is small and impressionistic: fruit, flowers, whatever's sitting on the table that week.",
+      "Started with oil pastels and acrylic paint at 5, picked up digital art at 12 (Procreate, Clip Studio Paint, Photoshop, every drawing tablet I could get my hands on), and added oil painting at 15. I bounce between traditional and digital depending on the mood and keep trying new styles instead of settling into one.",
     notable:
-      "Still very much a hobbyist. Current goal is finishing a full series instead of starting a new canvas every time I get distracted.",
-    tools: ["Oil paint", "Canvas panels", "Palette knife", "Linseed oil"],
+      "Scholastic Art & Writing Awards Gold Key: \"Last Day of School\" (Feb 2023) and \"Harmony\" (Feb 2024), Oil Painting & Digital Media. Congressional Art Competition 1st Place: \"Fighting Between Two Great Powers\" (Jun 2023), representing Dr. Ami Bera & Sacramento County at the U.S. Capitol, Digital Media.",
+    tools: [
+      "Oil paint",
+      "Acrylic paint",
+      "Oil pastels",
+      "Canvas panels",
+      "Procreate",
+      "Clip Studio Paint",
+      "Photoshop",
+      "iPad + Apple Pencil",
+      "Drawing tablet",
+    ],
+    cardImages: [
+      "/hobbies/arts-and-media/last-day-of-school.jpg",
+      "/hobbies/arts-and-media/fighting-between-two-great-powers.jpg",
+    ],
+    snapshots: [
+      { src: "/hobbies/arts-and-media/last-day-of-school.jpg", alt: "Last Day of School — oil painting" },
+      { src: "/hobbies/arts-and-media/harmony.jpg", alt: "Harmony — digital media" },
+      {
+        src: "/hobbies/arts-and-media/fighting-between-two-great-powers.jpg",
+        alt: "Fighting Between Two Great Powers — digital media",
+      },
+    ],
   },
   {
-    slug: "digital-painting",
-    title: "Digital Painting",
+    slug: "ui-ux-design",
+    title: "UI/UX Design",
     bg: "#CBDDDF",
     accent: "#8FB6C2",
-    since: "Since 2020",
-    blurb:
-      "Digital lets me undo, which is exactly why I like it. I mostly sketch portraits and moody lighting studies when I want to draw without committing to a single mistake.",
-    notable: "Working on getting faster. Most pieces still take me embarrassingly long.",
-    tools: ["Procreate", "iPad", "Apple Pencil", "Photoshop"],
+    since: "Coming soon",
+    blurb: "Still putting this one together — case studies and process shots coming soon.",
+    notable: "",
+    tools: [],
+    comingSoon: true,
   },
   {
     slug: "video-editing",
     title: "Video Editing",
     bg: "#D9CFEF",
     accent: "#B8A8E0",
-    since: "Since 2019",
+    since: "Since age 8",
     blurb:
-      "I edit recap videos, trip montages, anything with a beat I can cut to. It's the hobby that sneaks into my actual work the most.",
+      "Started cutting clips together when I was 8 and never really stopped. These days I edit for clubs, promo work, and student ambassador content, plus a YouTube channel I keep just for fun.",
     notable:
-      "Cut a few videos that got passed around more than expected. Nothing viral, just nice to hear back from people.",
+      "Edited for the SEVA Awards. Previously Marketing Director at Storia AI. Runs a personal YouTube channel of vlogs and recaps.",
     tools: ["Premiere Pro", "DaVinci Resolve", "After Effects"],
+    cardImages: [
+      "/hobbies/video-editing/turkey-trot-pt-2.jpg",
+      "/hobbies/video-editing/cal-day.jpg",
+    ],
+    snapshots: [
+      {
+        src: "/hobbies/video-editing/turkey-trot-pt-2.jpg",
+        alt: "TURKEY TROT PT. 2 — latest vlog on YouTube",
+        href: "https://www.youtube.com/watch?v=ouPjmHC08yU",
+      },
+      {
+        src: "/hobbies/video-editing/cal-day.jpg",
+        alt: "CAL DAY — UC Berkeley admit day vlog on YouTube",
+        href: "https://www.youtube.com/watch?v=XCyOQQnk7OA",
+      },
+      {
+        src: "/hobbies/video-editing/aggie-day.jpg",
+        alt: "AGGIE DAY — UC Davis admitted student day vlog on YouTube",
+        href: "https://www.youtube.com/watch?v=UMd5DWOadGw",
+      },
+    ],
   },
   {
     slug: "photography",

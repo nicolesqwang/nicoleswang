@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeUp } from "./animations";
 import { HOBBIES, type Hobby } from "@/data/hobbies";
@@ -40,6 +41,27 @@ function PlaceholderPhoto({ accent, className }: { accent: string; className?: s
   );
 }
 
+function CardPhoto({
+  accent,
+  src,
+  alt,
+  className,
+}: {
+  accent: string;
+  src?: string;
+  alt?: string;
+  className?: string;
+}) {
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden ${className ?? ""}`}>
+        <Image src={src} alt={alt ?? ""} fill sizes="90px" style={{ objectFit: "cover" }} />
+      </div>
+    );
+  }
+  return <PlaceholderPhoto accent={accent} className={className} />;
+}
+
 function HobbyCard({
   hobby,
   hovered,
@@ -55,6 +77,7 @@ function HobbyCard({
 }) {
   const previewText =
     hobby.blurb.length > 90 ? `${hobby.blurb.slice(0, 90)}…` : hobby.blurb;
+  const [img1, img2] = hobby.cardImages ?? [undefined, undefined];
 
   return (
     <button
@@ -73,8 +96,18 @@ function HobbyCard({
         }}
       >
         <div className="relative flex w-[172px] flex-col gap-1.5" style={{ height: 240 }}>
-          <PlaceholderPhoto accent={hobby.accent} className="w-full flex-1 rounded-[6px]" />
-          <PlaceholderPhoto accent={hobby.accent} className="w-full flex-1 rounded-[6px]" />
+          <CardPhoto
+            accent={hobby.accent}
+            src={img1}
+            alt={hobby.title}
+            className="w-full flex-1 rounded-[6px]"
+          />
+          <CardPhoto
+            accent={hobby.accent}
+            src={img2}
+            alt={hobby.title}
+            className="w-full flex-1 rounded-[6px]"
+          />
           <AnimatePresence>
             {hovered && (
               <motion.div
@@ -106,7 +139,7 @@ function HobbyCard({
             {hobby.title}
           </div>
           <div className="mt-0.5 text-[10.5px]" style={{ color: "#6B7363" }}>
-            click for more →
+            {hobby.comingSoon ? "coming soon" : "click for more →"}
           </div>
         </div>
       </div>
@@ -333,68 +366,101 @@ export default function Hobbies() {
                   {active.blurb}
                 </p>
 
-                <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
+                {!active.comingSoon && (
+                  <>
+                    <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <span
-                      className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ color: "#5C6555" }}
-                    >
-                      notable
-                    </span>
-                    <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "#4A5446" }}>
-                      {active.notable}
-                    </p>
-                  </div>
-                  <div>
-                    <span
-                      className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ color: "#5C6555" }}
-                    >
-                      tools
-                    </span>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {active.tools.map((t) => (
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      <div>
                         <span
-                          key={t}
-                          className="rounded-full px-3 py-1 text-xs font-semibold"
-                          style={{ background: "rgba(255,255,255,0.7)", color: "#3C463A" }}
+                          className="text-xs font-semibold uppercase tracking-wide"
+                          style={{ color: "#5C6555" }}
                         >
-                          {t}
+                          notable
                         </span>
-                      ))}
+                        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "#4A5446" }}>
+                          {active.notable}
+                        </p>
+                      </div>
+                      <div>
+                        <span
+                          className="text-xs font-semibold uppercase tracking-wide"
+                          style={{ color: "#5C6555" }}
+                        >
+                          tools
+                        </span>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {active.tools.map((t) => (
+                            <span
+                              key={t}
+                              className="rounded-full px-3 py-1 text-xs font-semibold"
+                              style={{ background: "rgba(255,255,255,0.7)", color: "#3C463A" }}
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
+                    <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
 
-                <span
-                  className="text-xs font-semibold uppercase tracking-wide"
-                  style={{ color: "#5C6555" }}
-                >
-                  a few snapshots
-                </span>
-                <div className="mt-3 grid grid-cols-3 gap-3">
-                  {[0, 1, 2].map((i) => (
-                    <div
-                      key={i}
-                      className="flex aspect-square items-center justify-center rounded-lg"
-                      style={{
-                        background: `repeating-linear-gradient(45deg, rgba(255,255,255,0.55) 0 9px, transparent 9px 18px), ${active.accent}`,
-                        border: "1px solid rgba(60,70,58,0.12)",
-                      }}
+                    <span
+                      className="text-xs font-semibold uppercase tracking-wide"
+                      style={{ color: "#5C6555" }}
                     >
-                      <span
-                        className="font-mono text-[9px] uppercase tracking-wide"
-                        style={{ color: "rgba(46,55,44,0.45)" }}
-                      >
-                        photo
-                      </span>
+                      a few snapshots
+                    </span>
+                    <div className="mt-3 grid grid-cols-3 gap-3">
+                      {[0, 1, 2].map((i) => {
+                        const shot = active.snapshots?.[i];
+                        const photo = (
+                          <div
+                            className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg"
+                            style={{
+                              background: shot
+                                ? undefined
+                                : `repeating-linear-gradient(45deg, rgba(255,255,255,0.55) 0 9px, transparent 9px 18px), ${active.accent}`,
+                              border: "1px solid rgba(60,70,58,0.12)",
+                            }}
+                          >
+                            {shot ? (
+                              <Image
+                                src={shot.src}
+                                alt={shot.alt}
+                                fill
+                                sizes="180px"
+                                style={{ objectFit: "cover" }}
+                              />
+                            ) : (
+                              <span
+                                className="font-mono text-[9px] uppercase tracking-wide"
+                                style={{ color: "rgba(46,55,44,0.45)" }}
+                              >
+                                photo
+                              </span>
+                            )}
+                          </div>
+                        );
+
+                        if (shot?.href) {
+                          return (
+                            <a
+                              key={i}
+                              href={shot.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block transition-opacity hover:opacity-85"
+                            >
+                              {photo}
+                            </a>
+                          );
+                        }
+                        return <div key={i}>{photo}</div>;
+                      })}
                     </div>
-                  ))}
-                </div>
+                  </>
+                )}
               </div>
             </motion.div>
           </motion.div>
