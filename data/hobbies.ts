@@ -114,6 +114,7 @@ export const HOBBIES: Hobby[] = [
       "I love being out in nature, especially growing up in Sacramento surrounded by a ton of great trails. Would love to explore more around the Bay now that I'm up here.",
     notable: "Grew up on the trails around Sacramento. Slowly working through a Bay Area list.",
     tools: ["Hiking boots", "Trail maps", "AllTrails", "A good playlist"],
+    cardImages: ["/hobbies/hiking/trail-view.jpg", "/hobbies/hiking/forest-valley.jpg"],
   },
   {
     slug: "dance",
@@ -147,6 +148,12 @@ export const HOBBIES: Hobby[] = [
       "Always hunting for the next must-try restaurant, cafe, bakery, or coffee shop, on top of cooking and trying new recipes at home. Recently gotten into whisking my own matcha, which has fully taken over my mornings.",
     notable: "Keeping a running list of spots to try next. It never gets shorter.",
     tools: ["Beli", "Yelp & Google Maps lists", "Waitlist apps", "Matcha whisk & bowl"],
+    cardImages: ["/hobbies/new-eats/ramen-steak.jpg", "/hobbies/new-eats/korean-bbq.jpg"],
+    snapshots: [
+      { src: "/hobbies/new-eats/bento-boxes.jpg", alt: "Char siu and beef bento boxes" },
+      { src: "/hobbies/new-eats/matcha.jpg", alt: "Homemade whisked matcha" },
+      { src: "/hobbies/new-eats/sushi-bao.jpg", alt: "Sushi rolls and bao buns" },
+    ],
   },
   {
     slug: "tbd",
