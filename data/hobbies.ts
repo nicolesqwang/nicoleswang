@@ -115,6 +115,11 @@ export const HOBBIES: Hobby[] = [
     notable: "Grew up on the trails around Sacramento. Slowly working through a Bay Area list.",
     tools: ["Hiking boots", "Trail maps", "AllTrails", "A good playlist"],
     cardImages: ["/hobbies/hiking/trail-view.jpg", "/hobbies/hiking/forest-valley.jpg"],
+    snapshots: [
+      { src: "/hobbies/hiking/berkeley-hills-view.jpg", alt: "Bay view from the Berkeley hills at sunset" },
+      { src: "/hobbies/hiking/redwood-trail.jpg", alt: "Redwood grove on a forest trail" },
+      { src: "/hobbies/hiking/rock-river.jpg", alt: "Rocky river bend along a Sacramento-area trail" },
+    ],
   },
   {
     slug: "dance",
