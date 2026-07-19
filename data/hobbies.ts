@@ -48,8 +48,8 @@ export const HOBBIES: Hobby[] = [
       "Drawing tablet",
     ],
     cardImages: [
-      "/hobbies/arts-and-media/last-day-of-school.jpg",
-      "/hobbies/arts-and-media/fighting-between-two-great-powers.jpg",
+      "/hobbies/arts-and-media/cover-bamboo-falls.jpg",
+      "/hobbies/arts-and-media/cover-childhood-memories.jpg",
     ],
     snapshots: [
       { src: "/hobbies/arts-and-media/last-day-of-school.jpg", alt: "Last Day of School — oil painting" },
@@ -83,8 +83,8 @@ export const HOBBIES: Hobby[] = [
       "Edited for the SEVA Awards. Previously Marketing Director at Storia AI. Runs a personal YouTube channel of vlogs and recaps.",
     tools: ["Premiere Pro", "DaVinci Resolve", "After Effects"],
     cardImages: [
+      "/hobbies/video-editing/profile.jpg",
       "/hobbies/video-editing/turkey-trot-pt-2.jpg",
-      "/hobbies/video-editing/cal-day.jpg",
     ],
     snapshots: [
       {
@@ -105,15 +105,15 @@ export const HOBBIES: Hobby[] = [
     ],
   },
   {
-    slug: "photography",
-    title: "Photography",
+    slug: "hiking",
+    title: "Hiking",
     bg: "#D7C59F",
     accent: "#BFA478",
-    since: "Since 2018",
+    since: "Since childhood",
     blurb:
-      "Mostly film, mostly people. I like the forced patience of not knowing how a shot turned out until weeks later.",
-    notable: "Slowly building toward shooting a friend's event start to finish on film.",
-    tools: ["35mm film camera", "Digital mirrorless", "Lightroom"],
+      "I love being out in nature, especially growing up in Sacramento surrounded by a ton of great trails. Would love to explore more around the Bay now that I'm up here.",
+    notable: "Grew up on the trails around Sacramento. Slowly working through a Bay Area list.",
+    tools: ["Hiking boots", "Trail maps", "AllTrails", "A good playlist"],
   },
   {
     slug: "dance",
@@ -144,19 +144,19 @@ export const HOBBIES: Hobby[] = [
     accent: "#D8C27A",
     since: "Always",
     blurb:
-      "Always hunting for the next must-try restaurant or hole-in-the-wall spot. Ramen, dumplings, whatever has a line out the door, I'm probably already on the waitlist.",
+      "Always hunting for the next must-try restaurant, cafe, bakery, or coffee shop, on top of cooking and trying new recipes at home. Recently gotten into whisking my own matcha, which has fully taken over my mornings.",
     notable: "Keeping a running list of spots to try next. It never gets shorter.",
-    tools: ["Yelp & Google Maps lists", "Waitlist apps", "An appetite for risk"],
+    tools: ["Beli", "Yelp & Google Maps lists", "Waitlist apps", "Matcha whisk & bowl"],
   },
   {
-    slug: "travel",
-    title: "Travel",
+    slug: "tbd",
+    title: "???",
     bg: "#C3C7A6",
     accent: "#8E9568",
-    since: "Ongoing",
-    blurb:
-      "Always planning the next trip before finishing the photos from the last one. Drawn to anywhere with good light and good food.",
-    notable: "Working through a loose list of national parks and night markets.",
-    tools: ["Film camera", "A notebook that never gets enough use", "Google Maps lists"],
+    since: "Coming soon",
+    blurb: "Still deciding what goes here.",
+    notable: "",
+    tools: [],
+    comingSoon: true,
   },
 ];
