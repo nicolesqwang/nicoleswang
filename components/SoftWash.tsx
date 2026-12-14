@@ -113,7 +113,12 @@ export function HeroBlobs() {
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-10"
       // White field that eases into the site's paper color at the bottom.
-      style={{ background: "linear-gradient(to bottom, #ffffff 0%, #ffffff 70%, var(--paper) 100%)" }}
+      // Blobs fade out before the section's bottom edge so nothing gets clipped.
+      style={{
+        background: "linear-gradient(to bottom, #ffffff 0%, #ffffff 70%, var(--paper) 100%)",
+        maskImage: "linear-gradient(to bottom, black 70%, transparent)",
+        WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent)",
+      }}
     >
       {BLOBS.map((b, i) => (
         <BlobDot key={i} blob={b} progress={scrollYProgress} />

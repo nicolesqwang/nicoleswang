@@ -19,7 +19,7 @@ const SPEC = [
 
 export default function Hero() {
   return (
-    <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20">
+    <section className="relative isolate overflow-hidden pt-32 pb-8 sm:pt-40 sm:pb-10">
       <HeroBlobs />
       <DotField focus="70% 35%" />
 

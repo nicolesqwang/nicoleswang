@@ -14,4 +14,5 @@ export const tokens = {
   mint: "#D9E4E0",
   sky: "#CBDDE0",
   blush: "#F0D6DB",
+  chartreuse: "#E9ECCF",
 } as const;

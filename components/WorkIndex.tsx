@@ -70,7 +70,7 @@ export default function WorkIndex() {
   }
 
   return (
-    <section id="work" className="relative isolate overflow-hidden py-[var(--section-gap)]">
+    <section id="work" className="relative isolate overflow-hidden pt-[calc(var(--section-gap)*0.5)] pb-[var(--section-gap)]">
       <SoftWash preset="work" />
       <DotField focus="50% 30%" />
       <div className="container-site relative">
