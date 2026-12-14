@@ -1,17 +1,24 @@
-const SEASON_NAMES = ["spring", "summer", "fall"] as const;
+const SEASONS = ["spring", "summer", "fall"] as const;
 
 /**
- * Seasons are 4-month bands (spring=Jan-Apr, summer=May-Aug, fall=Sep-Dec).
- * Returns the *next* season after the current one — e.g. in October (fall)
- * this returns "spring 2027", in February (spring) it returns "summer <year>".
+ * Seasons are 4-month bands: spring = Jan to Apr, summer = May to Aug,
+ * fall = Sep to Dec. The badge always names the next two seasons:
+ *   during fall   -> "spring/summer 2027"
+ *   during spring -> "summer/fall 2027"
+ *   during summer -> "fall 2027/spring 2028"
  */
-export function getNextSeasonLabel(date: Date = new Date()): string {
-  const month = date.getMonth(); // 0-11
+export function getOpenToLabel(date: Date = new Date()): string {
+  const month = date.getMonth();
   const year = date.getFullYear();
+  const current = month <= 3 ? 0 : month <= 7 ? 1 : 2;
 
-  const seasonIndex = month <= 3 ? 0 : month <= 7 ? 1 : 2;
-  const nextIndex = (seasonIndex + 1) % 3;
-  const nextYear = seasonIndex === 2 ? year + 1 : year;
+  const first = (current + 1) % 3;
+  const second = (current + 2) % 3;
+  const firstYear = current === 2 ? year + 1 : year;
+  const secondYear = second < first ? firstYear + 1 : firstYear;
 
-  return `${SEASON_NAMES[nextIndex]} ${nextYear}`;
+  if (firstYear === secondYear) {
+    return `${SEASONS[first]}/${SEASONS[second]} ${firstYear}`;
+  }
+  return `${SEASONS[first]} ${firstYear}/${SEASONS[second]} ${secondYear}`;
 }

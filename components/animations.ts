@@ -1,22 +1,4 @@
-import type { Variants } from "framer-motion";
+// Shared motion values: fast, small, ease-out.
+export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: "easeOut" },
-  },
-};
-
-/** A slightly bouncier "pop into place" reveal — used for sections that
- * should feel discovered as the user scrolls to them, then stay put. */
-export const popReveal: Variants = {
-  hidden: { opacity: 0, y: 46, scale: 0.94 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+export const SPRING_SOFT = { stiffness: 260, damping: 30, mass: 0.6 };

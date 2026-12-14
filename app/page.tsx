@@ -1,22 +1,24 @@
+import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
+import WorkIndex from "@/components/WorkIndex";
+import Story from "@/components/Story";
 import Hobbies from "@/components/Hobbies";
-import WorkDock from "@/components/WorkDock";
-import ContactForm from "@/components/ContactForm";
+import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import LenisProvider from "@/components/LenisProvider";
+import { getOpenToLabel } from "@/lib/season";
 
 export default function Home() {
   return (
-    <LenisProvider>
+    <>
+      <Nav />
       <main>
         <Hero />
-        <WorkDock />
-        <About />
+        <WorkIndex />
+        <Story initialLabel={getOpenToLabel()} />
         <Hobbies />
-        <ContactForm />
-        <Footer />
+        <Contact />
       </main>
-    </LenisProvider>
+      <Footer />
+    </>
   );
 }

@@ -1,29 +1,50 @@
 import type { Metadata } from "next";
-import { Fraunces, Hanken_Grotesk } from "next/font/google";
+import { Instrument_Serif, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import MotionProvider from "@/components/MotionProvider";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const serif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
-  axes: ["opsz"],
-  weight: "variable",
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
+const sans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
+
+const mono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const description =
+  "Data Science and Economics at UC Berkeley. Data analyst at Zoox. I like seeing how data drives the decisions behind real work.";
 
 export const metadata: Metadata = {
-  title: "Nicole Wang: Data Science & Economics @ UC Berkeley",
-  description:
-    "Personal portfolio of Nicole Wang, blending data, design, and storytelling across AI engineering, strategy, and research.",
+  metadataBase: new URL("https://nicoleswang.com"),
+  title: {
+    default: "Nicole Wang",
+    template: "%s | Nicole Wang",
+  },
+  description,
   openGraph: {
-    title: "Nicole Wang: Portfolio",
-    description:
-      "Data Science & Economics @ UC Berkeley, AI engineering, strategy consulting, research.",
+    title: "Nicole Wang",
+    description,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nicole Wang",
+    description,
   },
 };
 
@@ -33,8 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body>
+        <SmoothScroll />
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

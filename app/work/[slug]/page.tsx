@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { PROJECTS } from "@/data/projects";
 import type { Metadata } from "next";
+import { PROJECTS } from "@/data/projects";
 import ProjectDetail from "@/components/ProjectDetail";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,8 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return {};
   return {
-    title: `${project.title} | Nicole Wang`,
-    description: project.oneLiner,
+    title: project.title,
+    description: project.summary,
   };
 }
 

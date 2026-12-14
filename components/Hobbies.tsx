@@ -1,471 +1,188 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { fadeUp } from "./animations";
-import { HOBBIES, type Hobby } from "@/data/hobbies";
-import { GridTexture, DotTexture, RingAccent } from "./patterns";
-import { FlowerDoodle, SeedlingDoodle } from "./Doodles";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { HOBBY_CARDS, HOBBY_INTRO, type HobbyCard, type HobbyTag } from "@/data/hobbies";
+import DotField from "./DotField";
+import Reveal from "./Reveal";
+import SoftWash from "./SoftWash";
+import { FlowerDoodle } from "./Doodles";
 
-// All cards are the same size; "different heights" comes from offsetting
-// whole columns (not individual cards), so the gap between any two
-// neighboring cards, above, below, left, or right, stays the same.
-const GAP = 16; // px, matches gap-4
-const DESKTOP_COLUMNS = 4;
-const DESKTOP_OFFSETS = [0, 56, 20, 72];
-const MOBILE_COLUMNS = 2;
-const MOBILE_OFFSETS = [0, 40];
+const TILTS = [-2.5, 1.8, -1.2, 2.4, -2, 1.2];
 
-function splitIntoColumns(count: number): Hobby[][] {
-  const cols: Hobby[][] = Array.from({ length: count }, () => []);
-  HOBBIES.forEach((h, i) => cols[i % count].push(h));
-  return cols;
-}
+const TAG_TINT: Record<HobbyTag, string> = {
+  Painting: "bg-blush",
+  Video: "bg-chartreuse",
+  Hiking: "bg-wash",
+  Eating: "bg-butter",
+};
 
-function PlaceholderPhoto({ accent, className }: { accent: string; className?: string }) {
-  return (
-    <div
-      className={`relative ${className ?? ""}`}
-      style={{
-        background: `repeating-linear-gradient(45deg, rgba(255,255,255,0.55) 0 9px, transparent 9px 18px), ${accent}`,
-      }}
+function Card({ card, index }: { card: HobbyCard; index: number }) {
+  const tilt = TILTS[index % TILTS.length];
+  const tall = card.orientation === "portrait";
+
+  const body = (
+    <figure
+      className="group/card relative w-[240px] shrink-0 snap-start rounded-[var(--radius-md)] bg-paper p-2.5 pb-4 shadow-[0_1px_0_var(--line),0_12px_28px_-20px_color-mix(in_oklab,var(--ink)_55%,transparent)] transition-[transform,box-shadow] duration-300 ease-out hover:shadow-[var(--shadow-lift)] focus-within:shadow-[var(--shadow-lift)] motion-safe:[transform:rotate(var(--tilt))] motion-safe:hover:[transform:rotate(0deg)_translateY(-6px)] motion-safe:focus-within:[transform:rotate(0deg)_translateY(-6px)] motion-safe:group-focus-visible:[transform:rotate(0deg)_translateY(-6px)] sm:w-[260px]"
+      style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
     >
-      <span
-        className="absolute inset-0 flex items-center justify-center font-mono text-[9px] uppercase tracking-wide"
-        style={{ color: "rgba(46,55,44,0.45)" }}
-      >
-        photo
-      </span>
-    </div>
-  );
-}
-
-function CardPhoto({
-  accent,
-  src,
-  alt,
-  className,
-}: {
-  accent: string;
-  src?: string;
-  alt?: string;
-  className?: string;
-}) {
-  if (src) {
-    return (
-      <div className={`relative overflow-hidden ${className ?? ""}`}>
-        <Image src={src} alt={alt ?? ""} fill sizes="90px" style={{ objectFit: "cover" }} />
+      <div className={`relative overflow-hidden rounded-[6px] bg-wash ${tall ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
+        <Image
+          src={card.src}
+          alt={card.alt}
+          fill
+          sizes="260px"
+          className="object-cover"
+          draggable={false}
+        />
       </div>
+      <figcaption className="mt-3 px-1">
+        <span className="inline-flex items-center gap-1.5 font-mono text-step--2 text-ink-muted">
+          <span className={`h-2 w-2 rounded-full ${TAG_TINT[card.tag]} shadow-[inset_0_0_0_1px_var(--line-strong)]`} aria-hidden />
+          {card.tag}
+          {card.href && <ArrowUpRight size={12} className="arrow-nudge" aria-hidden />}
+        </span>
+        <span className="mt-1.5 block text-step--1 leading-snug text-ink">{card.caption}</span>
+        {card.beli && (
+          <span className="mt-2 inline-flex items-center gap-2 text-step--2 text-ink-muted">
+            <span className="rounded-full border-[1.5px] border-ink px-2 pb-px font-serif text-[0.95rem] font-semibold italic leading-tight tracking-[-0.01em] text-ink">
+              beli
+            </span>
+            <span className="font-mono">@{card.beli}</span>
+          </span>
+        )}
+      </figcaption>
+    </figure>
+  );
+
+  if (card.href) {
+    return (
+      <a
+        href={card.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group block shrink-0 rounded-[var(--radius-md)]"
+        draggable={false}
+      >
+        {body}
+        <span className="sr-only">(opens on YouTube)</span>
+      </a>
     );
   }
-  return <PlaceholderPhoto accent={accent} className={className} />;
-}
-
-function HobbyCard({
-  hobby,
-  hovered,
-  onHover,
-  onLeave,
-  onOpen,
-}: {
-  hobby: Hobby;
-  hovered: boolean;
-  onHover: () => void;
-  onLeave: () => void;
-  onOpen: () => void;
-}) {
-  const previewText =
-    hobby.blurb.length > 90 ? `${hobby.blurb.slice(0, 90)}…` : hobby.blurb;
-  const [img1, img2] = hobby.cardImages ?? [undefined, undefined];
-
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      onMouseEnter={onHover}
-      onMouseLeave={onLeave}
-      className="focus:outline-none"
-    >
-      <div
-        className="rounded-[16px] border p-3 transition-shadow hover:shadow-lg"
-        style={{
-          background: hobby.bg,
-          borderColor: "rgba(60,70,58,0.16)",
-          boxShadow: "0 10px 22px -16px rgba(60,70,58,0.4)",
-        }}
-      >
-        <div className="relative flex w-[172px] flex-col gap-1.5" style={{ height: 240 }}>
-          <CardPhoto
-            accent={hobby.accent}
-            src={img1}
-            alt={hobby.title}
-            className="w-full flex-1 rounded-[6px]"
-          />
-          <CardPhoto
-            accent={hobby.accent}
-            src={img2}
-            alt={hobby.title}
-            className="w-full flex-1 rounded-[6px]"
-          />
-          <AnimatePresence>
-            {hovered && (
-              <motion.div
-                className="absolute inset-0 flex flex-col justify-center overflow-hidden rounded-[6px] p-3"
-                style={{ background: hobby.bg, border: "1px solid rgba(60,70,58,0.18)" }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-              >
-                <div
-                  className="text-[10px] font-semibold uppercase tracking-wide"
-                  style={{ color: "#5C6555" }}
-                >
-                  {hobby.since}
-                </div>
-                <p className="mt-1 text-[11px] leading-snug" style={{ color: "#3C463A" }}>
-                  {previewText}
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <div className="mt-2.5 text-center">
-          <div
-            className="text-sm font-semibold leading-tight"
-            style={{ fontFamily: "var(--font-fraunces)", color: "#2E372C" }}
-          >
-            {hobby.title}
-          </div>
-          <div className="mt-0.5 text-[10.5px]" style={{ color: "#6B7363" }}>
-            {hobby.comingSoon ? "coming soon" : "click for more →"}
-          </div>
-        </div>
-      </div>
-    </button>
-  );
+  return body;
 }
 
 export default function Hobbies() {
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const active = HOBBIES.find((h) => h.slug === openSlug) ?? null;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: 0 });
+  const [edges, setEdges] = useState({ start: true, end: false });
 
   useEffect(() => {
-    document.body.style.overflow = active ? "hidden" : "";
+    const el = trackRef.current;
+    if (!el) return;
+    const update = () =>
+      setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+    // Start in the middle of the row so there's something to find in both directions.
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      document.body.style.overflow = "";
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
-  }, [active]);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpenSlug(null);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Mouse drag-to-scroll. Touch and trackpads use native scrolling.
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.pointerType !== "mouse" || !trackRef.current) return;
+    drag.current = { active: true, startX: e.clientX, startScroll: trackRef.current.scrollLeft, moved: 0 };
+    trackRef.current.style.scrollSnapType = "none";
+  }
+  function onPointerMove(e: React.PointerEvent) {
+    const d = drag.current;
+    if (!d.active || !trackRef.current) return;
+    const dx = e.clientX - d.startX;
+    d.moved = Math.max(d.moved, Math.abs(dx));
+    trackRef.current.scrollLeft = d.startScroll - dx;
+  }
+  function endDrag() {
+    if (!trackRef.current) return;
+    drag.current.active = false;
+    trackRef.current.style.scrollSnapType = "";
+  }
+  function onClickCapture(e: React.MouseEvent) {
+    // A drag shouldn't also open a link.
+    if (drag.current.moved > 6) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    drag.current.moved = 0;
+  }
+
+  function step(dir: 1 | -1) {
+    trackRef.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
+  }
+
   return (
-    <section
-      className="relative overflow-hidden px-6 py-20 sm:py-28 sm:px-16"
-      style={{ background: "#FBFAF3" }}
-    >
-      {/* Dot texture */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(#3C463A 1.4px, transparent 1.4px)",
-          backgroundSize: "26px 26px",
-          opacity: 0.035,
-        }}
-      />
-
-      {/* Botanical accents */}
-      <div
-        className="pointer-events-none absolute top-[10%] right-[4%] opacity-45 animate-drift"
-        aria-hidden
-      >
-        <FlowerDoodle size={70} color="#C3C7A6" />
-      </div>
-      <div
-        className="pointer-events-none absolute bottom-[8%] left-[3%] opacity-40 animate-driftslow"
-        style={{ animationDelay: "0.7s" }}
-        aria-hidden
-      >
-        <SeedlingDoodle size={64} />
-      </div>
-
-      <motion.div
-        className="relative mx-auto mb-12 max-w-[720px] text-center"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={fadeUp}
-      >
-        <span
-          className="text-xs uppercase tracking-[3px]"
-          style={{ fontFamily: "ui-monospace,monospace", color: "#9FB08A" }}
-        >
-          off the clock
-        </span>
-        <h2
-          className="mt-3 mb-3 leading-[1.05] tracking-tight"
-          style={{
-            fontFamily: "var(--font-fraunces)",
-            fontWeight: 500,
-            fontSize: "clamp(32px, 4.6vw, 56px)",
-            letterSpacing: "-1.2px",
-          }}
-        >
-          Other things I{" "}
-          <span style={{ fontStyle: "italic", color: "#E3AEB8" }}>love.</span>
-        </h2>
-        <p className="text-base leading-relaxed" style={{ color: "#6B7363" }}>
-          Hover a strip for a peek, click for the full story.
-        </p>
-      </motion.div>
-
-      {/* Mobile: 2 staggered columns */}
-      <motion.div
-        className="relative mx-auto flex max-w-[1000px] justify-center sm:hidden"
-        style={{ gap: GAP }}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={fadeUp}
-      >
-        {splitIntoColumns(MOBILE_COLUMNS).map((col, ci) => (
-          <div
-            key={ci}
-            className="flex flex-col"
-            style={{ gap: GAP, marginTop: MOBILE_OFFSETS[ci % MOBILE_OFFSETS.length] }}
-          >
-            {col.map((h) => (
-              <HobbyCard
-                key={h.slug}
-                hobby={h}
-                hovered={hoveredSlug === h.slug}
-                onHover={() => setHoveredSlug(h.slug)}
-                onLeave={() => setHoveredSlug(null)}
-                onOpen={() => setOpenSlug(h.slug)}
-              />
-            ))}
-          </div>
-        ))}
-      </motion.div>
-
-      {/* Desktop: 4 staggered columns */}
-      <motion.div
-        className="relative mx-auto hidden max-w-[1000px] justify-center sm:flex"
-        style={{ gap: GAP }}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={fadeUp}
-      >
-        {splitIntoColumns(DESKTOP_COLUMNS).map((col, ci) => (
-          <div
-            key={ci}
-            className="flex flex-col"
-            style={{ gap: GAP, marginTop: DESKTOP_OFFSETS[ci % DESKTOP_OFFSETS.length] }}
-          >
-            {col.map((h) => (
-              <HobbyCard
-                key={h.slug}
-                hobby={h}
-                hovered={hoveredSlug === h.slug}
-                onHover={() => setHoveredSlug(h.slug)}
-                onLeave={() => setHoveredSlug(null)}
-                onOpen={() => setOpenSlug(h.slug)}
-              />
-            ))}
-          </div>
-        ))}
-      </motion.div>
-
-      {/* Full popup */}
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8"
-            style={{ background: "rgba(46,55,44,0.55)", backdropFilter: "blur(6px)" }}
-            onClick={() => setOpenSlug(null)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={active.title}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[600px] overflow-hidden rounded-[26px]"
-              style={{
-                maxHeight: "85vh",
-                background: `linear-gradient(165deg, ${active.bg} 0%, #FBFAF3 130%)`,
-                border: "1px solid rgba(60,70,58,0.14)",
-                boxShadow: "0 50px 90px -30px rgba(20,25,18,0.45)",
-              }}
-              initial={{ opacity: 0, y: 24, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+    <section id="hobbies" className="relative isolate overflow-hidden pb-[var(--section-gap)]">
+      <SoftWash preset="hobbies" />
+      <div className="container-site">
+        <hr className="divider-dashed mb-[var(--section-gap)]" />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal className="relative">
+            <FlowerDoodle size={40} className="draw-in absolute -top-12 left-40 text-rose-ink/60 sm:left-56" />
+            <p className="eyebrow">Off the clock</p>
+            <h2 className="display mt-3 text-step-5">Hobbies</h2>
+            <p className="measure mt-5 max-w-[52ch] text-ink-muted">{HOBBY_INTRO}</p>
+          </Reveal>
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              disabled={edges.start}
+              aria-label="Scroll photos left"
+              className="btn btn-ghost h-10 w-10 justify-center p-0 disabled:pointer-events-none disabled:opacity-35"
             >
-              <GridTexture opacity={0.1} size={32} />
-              <DotTexture opacity={0.45} size={20} />
-              <RingAccent
-                size={170}
-                duration={40}
-                color="rgba(60,70,58,0.22)"
-                className="absolute -top-14 -right-14 opacity-40 hidden sm:block"
-              />
-              <RingAccent
-                size={100}
-                duration={26}
-                reverse
-                dashed={false}
-                color="rgba(60,70,58,0.25)"
-                className="absolute bottom-6 left-[-30px] opacity-35 hidden sm:block"
-              />
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              disabled={edges.end}
+              aria-label="Scroll photos right"
+              className="btn btn-ghost h-10 w-10 justify-center p-0 disabled:pointer-events-none disabled:opacity-35"
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
 
-              <button
-                type="button"
-                onClick={() => setOpenSlug(null)}
-                aria-label="Close"
-                className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-lg transition-opacity hover:opacity-70"
-                style={{ background: "rgba(255,255,255,0.75)", color: "#3C463A" }}
-              >
-                ×
-              </button>
-
-              <div
-                className="relative overflow-y-auto p-7 sm:p-10"
-                style={{ maxHeight: "85vh" }}
-              >
-                <span
-                  className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-                  style={{ background: "rgba(255,255,255,0.7)", color: "#3C463A" }}
-                >
-                  {active.since}
-                </span>
-                <h3
-                  className="mt-4 mb-4 leading-none"
-                  style={{
-                    fontFamily: "var(--font-fraunces)",
-                    fontWeight: 600,
-                    fontSize: "clamp(28px, 4vw, 42px)",
-                    color: "#2E372C",
-                  }}
-                >
-                  {active.title}
-                </h3>
-                <p className="leading-relaxed" style={{ fontSize: 15.5, color: "#3C463A" }}>
-                  {active.blurb}
-                </p>
-
-                {!active.comingSoon && (
-                  <>
-                    <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
-
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      <div>
-                        <span
-                          className="text-xs font-semibold uppercase tracking-wide"
-                          style={{ color: "#5C6555" }}
-                        >
-                          notable
-                        </span>
-                        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "#4A5446" }}>
-                          {active.notable}
-                        </p>
-                      </div>
-                      <div>
-                        <span
-                          className="text-xs font-semibold uppercase tracking-wide"
-                          style={{ color: "#5C6555" }}
-                        >
-                          tools
-                        </span>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {active.tools.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-full px-3 py-1 text-xs font-semibold"
-                              style={{ background: "rgba(255,255,255,0.7)", color: "#3C463A" }}
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ borderTop: "1.5px dashed rgba(60,70,58,0.28)" }} className="my-6" />
-
-                    <span
-                      className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ color: "#5C6555" }}
-                    >
-                      a few snapshots
-                    </span>
-                    <div className="mt-3 grid grid-cols-3 gap-3">
-                      {[0, 1, 2].map((i) => {
-                        const shot = active.snapshots?.[i];
-                        const photo = (
-                          <div
-                            className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg"
-                            style={{
-                              background: shot
-                                ? undefined
-                                : `repeating-linear-gradient(45deg, rgba(255,255,255,0.55) 0 9px, transparent 9px 18px), ${active.accent}`,
-                              border: "1px solid rgba(60,70,58,0.12)",
-                            }}
-                          >
-                            {shot ? (
-                              <Image
-                                src={shot.src}
-                                alt={shot.alt}
-                                fill
-                                sizes="180px"
-                                style={{ objectFit: "cover" }}
-                              />
-                            ) : (
-                              <span
-                                className="font-mono text-[9px] uppercase tracking-wide"
-                                style={{ color: "rgba(46,55,44,0.45)" }}
-                              >
-                                photo
-                              </span>
-                            )}
-                          </div>
-                        );
-
-                        if (shot?.href) {
-                          return (
-                            <a
-                              key={i}
-                              href={shot.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="block transition-opacity hover:opacity-85"
-                            >
-                              {photo}
-                            </a>
-                          );
-                        }
-                        return <div key={i}>{photo}</div>;
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="relative mt-6">
+        <DotField focus="50% 50%" />
+        <div
+          ref={trackRef}
+          role="region"
+          aria-label="Hobby photos, scroll sideways"
+          tabIndex={0}
+          className="no-scrollbar relative flex cursor-grab snap-x snap-mandatory items-start gap-6 overflow-x-auto py-10 active:cursor-grabbing"
+          style={{
+            paddingInline: "max(var(--gutter), calc((100vw - var(--container)) / 2))",
+            scrollPaddingInline: "max(var(--gutter), calc((100vw - var(--container)) / 2))",
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          onClickCapture={onClickCapture}
+        >
+          {HOBBY_CARDS.map((card, i) => (
+            <Card key={card.src} card={card} index={i} />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

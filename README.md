@@ -1,6 +1,6 @@
-# Nicole Wang — Personal Portfolio
+# Nicole Wang, personal site
 
-A scroll-driven personal portfolio built with Next.js (App Router), Tailwind CSS, Framer Motion, and Lenis.
+Next.js 16 (App Router), Tailwind CSS 4, Framer Motion and lucide-react. Fully static; no server routes or environment variables.
 
 ## Local development
 
@@ -10,82 +10,38 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## How to edit content
+## Editing content
+
+| What | Where |
+|------|-------|
+| Projects (work index and case studies) | `data/projects.ts` |
+| Hobby photo cards and captions | `data/hobbies.ts` |
+| Hero line and spec sheet | `components/Hero.tsx` |
+| About chapters (sticky scroll story) | `components/Story.tsx` |
+| Email and social links | `components/Contact.tsx` |
+| "Open to ... roles" season logic | `lib/season.ts` |
+| Resume | overwrite `public/Nicole_Wang_Resume.pdf` |
 
 ### Projects
-All project data lives in [`data/projects.ts`](data/projects.ts). Each entry has:
-- `slug` — URL key (e.g. `nasa` → `/work/nasa`)
-- `title`, `shortTitle`, `role`, `year`, `oneLiner` — dock and detail page text
-- `thumbBg` — CSS gradient for the dock card thumbnail
-- `accent` — accent color for the detail page hero
-- `overview`, `goals`, `contributions`, `results`, `tools` — case study sections
 
-Edit those strings directly. To add a project, append a new object following the same shape.
+Each entry in `data/projects.ts` has: `slug` (URL key, so `kali` lives at `/work/kali`), `title`, `kind`, `role`, `year`, `outcome` (one line for the index row), `summary`, `problem`, `built` (exactly 4 bullets), optional `stats`, `results`, `tools`, `links`, `award`, and `visuals` (the first image is the cover and hover preview). Optional `features`, `deepDive`, `stackNote` and `team` add sections to the case study. Array order is the index order.
 
-### Swapping images
-Project thumbnails and gallery images use placeholder backgrounds. To swap in real images:
-1. Drop your images into `/public/images/` (e.g. `/public/images/nasa-hero.jpg`)
-2. In the detail page (`components/ProjectDetail.tsx`), replace the placeholder `<div>` with:
-   ```tsx
-   import Image from "next/image";
-   <Image src="/images/nasa-hero.jpg" alt="NASA project" fill className="object-cover rounded-[14px]" />
-   ```
-3. Add a `gallery: ["/images/nasa-1.jpg", ...]` array to the project in `data/projects.ts`
+Search the repo for `TODO` to find content that still needs an answer.
 
-### Portrait photo
-In `components/About.tsx`, replace the `portrait photo` placeholder text with:
-```tsx
-import Image from "next/image";
-<Image src="/images/portrait.jpg" alt="Nicole Wang" fill className="object-cover rounded-lg" />
-```
+## Design tokens
 
-### Resume PDF
-`/public/Nicole_Wang_Resume.pdf` is already in place. To update it, just overwrite that file.
+All colors, radii, dash patterns, spacing and type sizes are CSS variables at the top of `app/globals.css`, exposed to Tailwind via `@theme`. `lib/tokens.ts` mirrors the colors for the icon and Open Graph image routes, which can't read CSS variables. Keep the two in sync.
 
-### Social links
-In `components/Footer.tsx`, update the `SOCIAL_LINKS` array (GitHub and Instagram URLs have `[MY_GITHUB]`/`[MY_INSTAGRAM]` placeholders).
+| Token | Job |
+|-------|-----|
+| `paper` | Base background |
+| `ink`, `ink-muted` | Text |
+| `rose` / `rose-ink` | Primary accent: fills / text-safe version |
+| `sage`, `moss` | Supporting: dashes and dots / labels and illustration strokes |
+| `wash`, `blush`, `butter`, `mint` | Small-dose surfaces and tag tints |
 
----
+Fonts: Instrument Serif (display), IBM Plex Sans (body), IBM Plex Mono (labels and numbers), loaded with `next/font`.
 
-## Setting up the contact form email
+## Deployment
 
-The contact form posts to `/api/contact` which sends via **Resend**.
-
-1. Sign up at [resend.com](https://resend.com) (free tier sends up to 3,000 emails/month)
-2. Create an API key in your Resend dashboard
-3. Add it to `.env.local`:
-   ```
-   RESEND_API_KEY=re_xxxxxxxxxxxx
-   ```
-4. **Verify your sending domain** in Resend so emails don't land in spam.  
-   Until your domain is verified, change the `from` field in `app/api/contact/route.ts` to use `onboarding@resend.dev` (already set as the default).
-
-> **Without a Resend key:** the API route logs the message to the server console and returns success, so the form still works locally for testing.
-
----
-
-## Deployment to Vercel
-
-1. Push this repo to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new) → import the repo.
-3. In **Project Settings → Environment Variables**, add `RESEND_API_KEY` with your key.
-4. Deploy. Vercel gives you a `.vercel.app` URL immediately.
-
-### Custom domain
-5. In Vercel project → **Domains**, add your domain (e.g. `nicolewang.me`).
-6. Follow the DNS instructions Vercel shows (usually an A record + CNAME at your registrar).
-7. Vercel auto-provisions an SSL certificate.
-
----
-
-## Tech stack
-
-| Tool | Purpose |
-|------|---------|
-| Next.js 16 (App Router) | Framework, routing, API route |
-| TypeScript | Type safety |
-| Tailwind CSS v4 | Utility styling + palette tokens |
-| Framer Motion | Scroll reveals, dock magnification, grow-on-scroll motif |
-| Lenis | Smooth eased scrolling site-wide |
-| Resend | Transactional email for contact form |
-| Google Fonts (next/font) | Fraunces (display serif) + Hanken Grotesk (body) |
+Push to GitHub and import the repo at vercel.com/new. No environment variables are needed. `metadataBase` in `app/layout.tsx` is set to https://nicoleswang.com so social previews resolve absolute image links.
