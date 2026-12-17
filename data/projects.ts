@@ -273,45 +273,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: "flightnu",
-    title: "FlightNu",
-    kind: "Flight price forecasting",
-    role: "Solo full-stack engineer",
-    year: "2026",
-    outcome: "Explainable buy-or-wait fare calls, refreshed every 4 hours",
-    summary:
-      "A fare forecasting system, run on simulated prices, that says buy, wait or keep watching for each route and shows the math behind every call.",
-    problem:
-      "Fares move constantly, and most tools only show today's price. Deciding whether to buy now or wait takes price history and statistics a traveler doesn't have time to run, and a recommendation you can't inspect is hard to trust.",
-    built: [
-      "Built a Python analytics engine from scratch (SMA, EWMA, z-score anomaly detection, linear regression forecasts, 95% confidence intervals) with explicit thresholds, so every BUY NOW signal ships with a plain-English explanation.",
-      "Designed a synthetic price simulator that models route distance, day-of-week and hour-of-day seasonality, days-to-departure urgency and volatility spikes. Swapping in a live pricing API is a one-file change.",
-      "Shipped a FastAPI and SQLAlchemy backend on PostgreSQL with an APScheduler worker that ingests prices and recomputes analytics every 4 hours server-side, deployed on Render.",
-      "Built a Next.js dashboard with price history charts, SMA/EWMA and volatility overlays, histograms, seasonality views, and per-route Discord and email alerts.",
-    ],
-    stats: [
-      { value: "4 hrs", label: "between automated price observations" },
-      { value: "3", label: "forecasting models per route" },
-      { value: "120+", label: "observations seeded per new tracker" },
-      { value: "< 2s", label: "API response for the full dashboard" },
-    ],
-    results: [
-      "Live, with tracking that keeps running on the server with no browser open.",
-      "Prices currently come from the simulator, not a live fare feed, so forecasts demonstrate the method rather than real-world accuracy.",
-      "Shipped solo end to end: analytics engine, simulator, REST API, background worker and UI.",
-    ],
-    tools: ["Next.js 16", "TypeScript", "Tailwind CSS", "Recharts", "FastAPI", "SQLAlchemy", "PostgreSQL", "APScheduler", "NumPy", "Pydantic", "Render"],
-    links: [{ label: "Live app", href: "https://flightnu-web.onrender.com" }],
-    visuals: [
-      { src: "/work/flightnu/brand.jpg", alt: "FlightNu logo on a dark background: flight price forecasting." },
-      { src: "/work/flightnu/price-history.jpg", alt: "Price history chart for LAX to HNL with EWMA and moving-average lines." },
-      { src: "/work/flightnu/tracker.jpg", alt: "LAX to HNL tracker card: current price $262, historical average $318, $56 savings, 95% confidence." },
-      { src: "/work/flightnu/histogram.jpg", alt: "Histogram of historical prices for the route." },
-      { src: "/work/flightnu/analytics.jpg", alt: "Analytics table: lowest, highest and average price, standard deviation, volatility and z-score." },
-      { src: "/work/flightnu/prediction.jpg", alt: "48-hour prediction: probability of increase, predicted prices and a 95% confidence interval." },
-    ],
-  },
-  {
     slug: "avicii",
     title: "Avicii",
     kind: "AI DJ engine",
@@ -360,7 +321,7 @@ export const PROJECTS: Project[] = [
     slug: "sip",
     title: "Wildfire VR Research",
     kind: "Immersive media and environmental research",
-    role: "Research intern, UCSC Science Internship Program",
+    role: "Research intern, UC Santa Cruz",
     year: "2024",
     outcome: "Wildfire awareness up from 2.15 to 4.31 out of 5 (n = 42)",
     summary:
